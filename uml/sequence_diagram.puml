@@ -1,0 +1,26 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+title 落子流程 UML 时序图
+
+actor 玩家
+participant GameClient as 客户端
+participant GamePlatform as 平台门面
+participant BaseGame as 游戏对象
+participant ConsoleUIDirector as 界面指挥者
+participant ConsoleUI as 控制台界面
+
+玩家 -> 客户端 : 输入 place 行 列
+客户端 -> 平台门面 : 取得当前 game
+客户端 -> 游戏对象 : place(行, 列)
+activate 游戏对象
+游戏对象 -> 游戏对象 : 校验坐标和空位
+游戏对象 -> 游戏对象 : 保存 GameMemento
+游戏对象 -> 游戏对象 : 按具体规则落子
+游戏对象 --> 客户端 : 返回操作结果
+deactivate 游戏对象
+客户端 -> 界面指挥者 : make_game_view(game)
+界面指挥者 -> 控制台界面 : 构建标题、棋盘、状态
+客户端 -> 控制台界面 : render()
+控制台界面 --> 玩家 : 显示结果与最新棋盘
+@enduml

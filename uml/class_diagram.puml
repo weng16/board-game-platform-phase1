@@ -1,0 +1,88 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+title 棋类游戏平台 UML 类图
+
+abstract class BaseGame {
+  +game_name: str
+  +size: int
+  +board: list
+  +current_player: str
+  +ended: bool
+  +place(row, column): str
+  +undo(): str
+  +resign(): str
+  +pass_turn(): str
+  +to_dict(): dict
+  {abstract} _place_by_rule(row, column): str
+}
+
+class GomokuGame {
+  +game_name = "五子棋"
+  -_has_five(row, column): bool
+  #_place_by_rule(row, column): str
+}
+
+class GoGame {
+  +game_name = "围棋"
+  +pass_count: int
+  -_group_and_liberties(row, column): tuple
+  -_capture_opponent(row, column): int
+  #_place_by_rule(row, column): str
+  +pass_turn(): str
+}
+
+class GameMemento {
+  +board: list
+  +current_player: str
+  +pass_count: int
+  +status_message: str
+}
+
+class GameFactory {
+  +{static} create(game_type, board_size): BaseGame
+}
+
+class GamePlatform {
+  +game: BaseGame
+  +start(game_type, size): str
+  +save(file_path): str
+  +load(file_path): str
+}
+
+class GameClient {
+  -platform: GamePlatform
+  -ui_director: ConsoleUIDirector
+  +run(): None
+  +execute(command): bool
+}
+
+class ConsoleUIBuilder {
+  +reset(): None
+  +build_title(game): None
+  +build_board(game): None
+  +build_status(game): None
+  +get_result(): ConsoleUI
+}
+
+class ConsoleUIDirector {
+  -builder: ConsoleUIBuilder
+  +make_game_view(game): ConsoleUI
+}
+
+class ConsoleUI {
+  +render(): str
+}
+
+BaseGame <|-- GomokuGame
+BaseGame <|-- GoGame
+BaseGame *-- "0..3" GameMemento : 悔棋快照
+GameFactory ..> BaseGame : 创建
+GamePlatform o-- BaseGame : 当前对局
+GamePlatform ..> GameFactory
+GameClient *-- GamePlatform
+GameClient ..> ConsoleUIDirector
+ConsoleUIDirector *-- ConsoleUIBuilder
+ConsoleUIBuilder --> ConsoleUI : 构建
+@enduml

@@ -1,37 +1,9 @@
-# GitHub / THU GitLab 提交说明
+# 第二阶段提交说明
 
-> 本文件提供提交步骤。仓库创建、账号登录和视频上传需要由本人在自己的平台账号中完成。
+本项目从已提交的第一阶段仓库继续开发。原始提交 d71115d 保留在本地 Git 历史中，新的阶段提交追加在其后。
 
-## 1. 创建仓库
+仓库地址：https://github.com/weng16/board-game-platform-phase1
 
-在 GitHub 或 THU GitLab 新建一个**空仓库**，建议名称：`board-game-platform-phase1`。
+使用包含 Git 历史的工作目录（不是导出的课程 ZIP），核对 `git log --oneline` 和 `git remote -v`，登录后使用 `git push origin main` 提交新代码。若需要在新电脑续写，应先从 GitHub 克隆仓库，再同步阶段代码。不要重新初始化空仓库或强制推送。
 
-## 2. 在项目根目录执行命令
-
-```bat
-git init
-git add .
-git commit -m "feat: complete board game platform phase 1"
-git branch -M main
-git remote add origin 你的仓库地址
-git push -u origin main
-```
-
-之后每次修改均执行：
-
-```bat
-git add .
-git commit -m "docs: update phase 1 design and tests"
-git push
-```
-
-建议在开发过程中形成不少于 3 条有意义的提交记录，例如“完成五子棋规则”“完成围棋提子”“完善文档与测试”。
-
-## 3. 填写报告链接
-
-发布成功后，将下列信息替换到 Word 报告最后一节：
-
-- 代码仓库链接：`https://github.com/你的账号/board-game-platform-phase1`
-- 演示视频链接：`清华云盘共享链接`
-
-请确认共享权限允许教师查看。
+完成新的 5 分钟以内演示视频后，上传清华网盘，并在完整报告中填写第二阶段视频分享链接。上传前确认老师能访问。

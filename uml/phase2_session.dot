@@ -1,0 +1,29 @@
+digraph G {
+ graph [rankdir=TB, bgcolor=white, nodesep=.35, ranksep=.60, pad=.18, splines=polyline]
+ node [shape=record, fontname="Arial", fontsize=12, color="#202020", style=filled, fillcolor="#F5F5F5", margin=".12,.08"]
+ edge [fontname="Arial", fontsize=10, color="#202020", arrowsize=.8]
+ client [label="{GameClient|+ execute(command)\l}"]
+ platform [label="{GamePlatform|+ start()\l+ save()\l+ load()\l}"]
+ session [label="{SessionPlatform|+ perform(action)\l+ auto(count)\l+ identify()\l}"]
+ player [label="{Player|+ kind\l+ username\l+ choose(game, strategies)\l}"]
+ strategy [label="{«abstract» AIStrategy|+ choose(game)\l}"]
+ random [label="RandomAI"]
+ rule [label="RuleAI"]
+ accounts [label="{AccountRepository|+ register()\l+ authenticate()\l+ settle()\l+ associate()\l}"]
+ replay [label="{Replay|+ step(delta)\l+ view()\l}"]
+ ui [label="ConsoleUIDirector"]
+ {rank=same; platform; client}
+ {rank=same; replay; session; ui}
+ {rank=same; accounts; player}
+ {rank=same; random; rule}
+ platform -> session [dir=back, arrowtail=empty]
+ client -> session [arrowhead=vee]
+ client -> replay [arrowhead=vee]
+ client -> ui [arrowhead=vee]
+ session -> accounts [dir=both, arrowtail=diamond, arrowhead=none]
+ session -> player [dir=both, arrowtail=diamond, arrowhead=none, label="2"]
+ session -> strategy [arrowhead=vee]
+ player -> strategy [style=dashed, arrowhead=vee, label="chooses"]
+ strategy -> random [dir=back, arrowtail=empty]
+ strategy -> rule [dir=back, arrowtail=empty]
+}

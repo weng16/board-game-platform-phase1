@@ -1,0 +1,38 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+abstract class BaseGame {
+ + place(row, col)
+ + legal_moves(color)
+ + undo()
+ + pass_turn()
+ + resign()
+ # _place_by_rule(row, col)
+ # _advance_turn()
+}
+class GomokuGame {
+ - _has_five(row, col, color)
+}
+class GoGame {
+ - _group_and_liberties(row, col)
+ + legal_moves(color)
+}
+class OthelloGame {
+ + flips(row, col, color)
+ + legal_moves(color)
+ # _advance_turn()
+}
+class GameFactory {
+ + create(game_type, size)
+}
+class GameMemento {
+ + board
+ + current_player
+ + ended
+}
+BaseGame <|-- GomokuGame
+BaseGame <|-- GoGame
+BaseGame <|-- OthelloGame
+GameFactory ..> BaseGame : creates
+BaseGame *-- "0..*" GameMemento : history
+@enduml

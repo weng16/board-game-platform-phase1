@@ -1,0 +1,17 @@
+digraph G {
+ graph [rankdir=TB, bgcolor=white, nodesep=.34, ranksep=.65, pad=.19, splines=polyline]
+ node [shape=record, fontname="Arial", fontsize=13, color="#202020", style=filled, fillcolor="#F5F5F5", margin=".13,.09"]
+ edge [fontname="Arial", fontsize=10, color="#202020", arrowsize=.85]
+ base [label="{«abstract» BaseGame|+ place(row, col)\l+ legal_moves(color)\l+ undo()\l+ pass_turn()\l+ resign()\l# _place_by_rule(row, col)\l# _advance_turn()\l}"]
+ factory [label="{GameFactory|+ create(game_type, size)\l}"]
+ memento [label="{GameMemento|+ board\l+ current_player\l+ ended\l}"]
+ gomoku [label="{GomokuGame|- _has_five(row, col, color)\l}"]
+ go [label="{GoGame|- _group_and_liberties(row, col)\l+ legal_moves(color)\l}"]
+ othello [label="{OthelloGame|+ flips(row, col, color)\l+ legal_moves(color)\l# _advance_turn()\l}"]
+ {rank=same; gomoku; go; othello; memento}
+ factory -> base [style=dashed, arrowhead=vee, label="creates"]
+ base -> memento [dir=both, arrowtail=diamond, arrowhead=none, label="history  0..*"]
+ base -> gomoku [dir=back, arrowtail=empty]
+ base -> go [dir=back, arrowtail=empty]
+ base -> othello [dir=back, arrowtail=empty]
+}

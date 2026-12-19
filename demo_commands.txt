@@ -1,24 +1,31 @@
-# 以下内容用于录屏演示help
-start gomoku 8
+# 在 py -3 src/main.py 进入程序后逐条输入；密码为本次演示专用样例。
+register student_black demo123
+register student_white demo456
+login black student_black demo123
+login white student_white demo456
+start othello 8
 place 1 1
-place 2 1
-place 1 2
-place 2 2
-place 1 3
-place 2 3
-place 1 4
-place 2 4
-place 1 5
-start go 8
-place 2 1
-place 2 2
-place 1 2
-place 8 8
-place 2 3
-place 8 7
-place 3 2
-save demo_game.json
+place 3 4
+place 3 3
+save saves/phase2_demo.json
 undo
-load demo_game.json
-pass
-pass
+load saves/phase2_demo.json
+replay saves/phase2_demo.json
+next
+next
+prev
+exit
+resign
+stats student_black
+stats student_white
+recordings student_black
+logout black
+logout white
+start othello 8 human ai2
+place 3 4
+resign
+start othello 8 ai1 ai2
+auto 2
+auto
+quit
+# 返回终端后：py -3 tests_phase2.py

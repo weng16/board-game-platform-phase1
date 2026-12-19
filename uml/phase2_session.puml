@@ -1,0 +1,48 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+class GameClient { 
+ + execute(command)
+}
+class GamePlatform {
+ + start()
+ + save()
+ + load()
+}
+class SessionPlatform {
+ + perform(action)
+ + auto(count)
+ + identify()
+}
+class Player {
+ + kind
+ + username
+ + choose(game, strategies)
+}
+abstract class AIStrategy {
+ + choose(game)
+}
+class RandomAI
+class RuleAI
+class AccountRepository {
+ + register()
+ + authenticate()
+ + settle()
+ + associate()
+}
+class Replay {
+ + step(delta)
+ + view()
+}
+class ConsoleUIDirector
+GamePlatform <|-- SessionPlatform
+GameClient --> SessionPlatform
+GameClient --> Replay
+GameClient --> ConsoleUIDirector
+SessionPlatform *-- "2" Player
+SessionPlatform *-- AccountRepository
+SessionPlatform --> AIStrategy
+Player ..> AIStrategy : chooses
+AIStrategy <|-- RandomAI
+AIStrategy <|-- RuleAI
+@enduml

@@ -46,6 +46,6 @@ py -3 tests_phase2.py
 - src/players.py：统一 Player 角色、AIStrategy、RandomAI 与 RuleAI；黑白棋二级 AI 采用一步对手前瞻和棋盘评分。
 - src/client.py、src/console_ui.py、src/main.py：控制台交互、界面建造者、程序入口。
 - tests.py / tests_phase2.py：两阶段测试；后者固定 12 局 AI 比赛种子。
-- uml/：UML 源码，report_assets/：对应图片。
+- uml/：第二阶段 UML 源码以 phase2_ 开头，report_assets/ 中有对应图片；原有 class_diagram 与 sequence_diagram 文件为第一阶段历史参考。
 
 本地 data/ 账号和 JSON 存档属于运行产生的数据，已通过 .gitignore 排除。视频录好后上传清华云盘，代码和后续 Git 提交应延续第一阶段仓库。MCTS、强化学习与局域网对战属于本次未实现的可选加分功能。

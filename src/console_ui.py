@@ -1,6 +1,6 @@
 from __future__ import annotations
 from abc import ABC, abstractmethod
-from game_core import BaseGame, BLACK, WHITE, EMPTY, color_name
+from .game_core import BaseGame, BLACK, WHITE, EMPTY, color_name
 
 
 class ConsoleUI:
@@ -45,7 +45,7 @@ class ConsoleUIDirector:
 
 
 HELP_TEXT = """可用命令：
-  start gomoku|go 大小     开始游戏，棋盘大小为 8 到 19
+  start gomoku|go|othello 大小 [黑角色 白角色]   角色 human / ai1 / ai2
   restart                  用当前棋种和大小重新开始
   place 行 列              在指定位置落子（行列从 1 开始）
   pass                     围棋虚着
@@ -54,6 +54,14 @@ HELP_TEXT = """可用命令：
   save 文件名              保存当前局面
   load 文件名              读取存档并覆盖当前局面
   board                    显示棋盘
+  auto [步数]              AI 自动对弈（省略步数则运行一批）
+  register 用户名          注册账号，按提示输入密码
+  login black|white 用户名  登录黑方或白方账号
+  logout black|white       退出账号
+  stats 用户名             查看战绩
+  recordings 用户名        查看关联录像
+  replay 文件名            打开录像回放
+  next / prev / exit      下一步 / 上一步 / 退出回放
   hints on|off             显示或隐藏操作提示
   help                     显示帮助
   quit                     退出程序"""

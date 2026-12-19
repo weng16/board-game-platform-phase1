@@ -82,8 +82,18 @@ class BaseGame(ABC):
         self._history.append(before)
         self.consecutive_passes = 0
         if not self.ended:
-            self.current_player = opponent(self.current_player)
+            result += self._advance_turn()
         return result
+
+    def _advance_turn(self) -> str:
+        self.current_player = opponent(self.current_player)
+        return ""
+
+    def legal_moves(self, color: Optional[str] = None) -> List[Position]:
+        if self.ended:
+            return []
+        return [(r, c) for r in range(self.size) for c in range(self.size)
+                if self.board[r][c] == EMPTY]
 
     @abstractmethod
     def _place_by_rule(self, row: int, col: int) -> str:
@@ -122,11 +132,14 @@ class BaseGame(ABC):
         if data.get("game_type") != self.game_type or data.get("size") != self.size:
             raise ValueError("存档游戏类型或棋盘大小不匹配。")
         board = data.get("board")
-        if not isinstance(board, list) or len(board) != self.size or any(len(row) != self.size for row in board):
+        if (not isinstance(board, list) or len(board) != self.size
+                or any(not isinstance(row, list) or len(row) != self.size for row in board)):
             raise ValueError("存档中的棋盘数据不合法。")
         if any(cell not in (EMPTY, BLACK, WHITE) for row in board for cell in row):
             raise ValueError("存档中存在非法棋子。")
         self.board = [row[:] for row in board]
+        if data.get("current_player") not in (BLACK, WHITE) or data.get("winner") not in (None, BLACK, WHITE):
+            raise ValueError("存档中的行棋方或胜方不合法。")
         self.current_player = data["current_player"]
         self.consecutive_passes = int(data.get("consecutive_passes", 0))
         self.winner = data.get("winner")
@@ -171,6 +184,21 @@ class GoGame(BaseGame):
             r, c = row + dr, col + dc
             if 0 <= r < self.size and 0 <= c < self.size:
                 yield r, c
+
+    def legal_moves(self, color: Optional[str] = None) -> List[Position]:
+        if self.ended:
+            return []
+        before = self._make_memento()
+        valid = []
+        try:
+            for r, c in super().legal_moves():
+                self.current_player = color or before.current_player
+                if not self._place_by_rule(r, c).startswith("错误："):
+                    valid.append((r, c))
+                self._restore(before)
+        finally:
+            self._restore(before)
+        return valid
 
     def _group_and_liberties(self, row: int, col: int) -> Tuple[set[Position], set[Position]]:
         color = self.board[row][col]
@@ -224,13 +252,77 @@ class GoGame(BaseGame):
         return f"{color_name(player)}选择虚着，轮到{color_name(self.current_player)}。"
 
 
+class OthelloGame(BaseGame):
+    """黑白棋（Reversi）：夹住异色棋子才可落子。"""
+    game_type, game_name = "othello", "黑白棋"
+    DIRECTIONS = [(r, c) for r in (-1, 0, 1) for c in (-1, 0, 1) if (r, c) != (0, 0)]
+
+    def __init__(self, size: int = 8) -> None:
+        if size % 2:
+            raise ValueError("黑白棋必须使用偶数边长棋盘（推荐 8）。")
+        super().__init__(size)
+        a = size // 2 - 1
+        self.board[a][a] = self.board[a + 1][a + 1] = WHITE
+        self.board[a][a + 1] = self.board[a + 1][a] = BLACK
+
+    def flips(self, row: int, col: int, color: str) -> List[Position]:
+        if not (0 <= row < self.size and 0 <= col < self.size) or self.board[row][col] != EMPTY:
+            return []
+        result = []
+        for dr, dc in self.DIRECTIONS:
+            line = []
+            r, c = row + dr, col + dc
+            while 0 <= r < self.size and 0 <= c < self.size and self.board[r][c] == opponent(color):
+                line.append((r, c))
+                r, c = r + dr, c + dc
+            if line and 0 <= r < self.size and 0 <= c < self.size and self.board[r][c] == color:
+                result.extend(line)
+        return result
+
+    def legal_moves(self, color: Optional[str] = None) -> List[Position]:
+        if self.ended:
+            return []
+        return [(r, c) for r, c in super().legal_moves()
+                if self.flips(r, c, color or self.current_player)]
+
+    def _place_by_rule(self, row: int, col: int) -> str:
+        color = self.current_player
+        flipped = self.flips(row, col, color)
+        if not flipped:
+            return "错误：该位置不能夹住对手棋子，属于非法落子。"
+        self.board[row][col] = color
+        for r, c in flipped:
+            self.board[r][c] = color
+        self.message = f"{color_name(color)}在 ({row+1}, {col+1}) 落子，翻转 {len(flipped)} 枚棋子。"
+        return self.message
+
+    def _advance_turn(self) -> str:
+        previous = self.current_player
+        other = opponent(previous)
+        if self.legal_moves(other):
+            self.current_player = other
+            return ""
+        if self.legal_moves(previous):
+            message = f"{color_name(other)}无合法棋步，自动弃权，{color_name(previous)}继续行棋。"
+            self.message += " " + message
+            return " " + message
+        black = sum(row.count(BLACK) for row in self.board)
+        white = sum(row.count(WHITE) for row in self.board)
+        self.ended = True
+        self.winner = BLACK if black > white else WHITE if white > black else None
+        result = color_name(self.winner) + "获胜" if self.winner else "平局"
+        reason = "棋盘已满" if self._board_full() else "双方都无合法棋步"
+        self.message = f"{reason}，黑 {black}、白 {white}，{result}。"
+        return " " + self.message
+
+
 class GameFactory:
     """工厂模式：客户端只根据游戏类型获取统一 BaseGame 对象。"""
     @staticmethod
     def create(game_type: str, size: int) -> BaseGame:
-        mapping = {"gomoku": GomokuGame, "go": GoGame}
+        mapping = {"gomoku": GomokuGame, "go": GoGame, "othello": OthelloGame}
         if game_type not in mapping:
-            raise ValueError("游戏类型必须为 gomoku（五子棋）或 go（围棋）。")
+            raise ValueError("游戏类型必须为 gomoku、go 或 othello。")
         return mapping[game_type](size)
 
 
@@ -256,8 +348,9 @@ class GamePlatform:
     def load(self, file_path: str) -> str:
         try:
             data = json.loads(Path(file_path).read_text(encoding="utf-8"))
-            self.game = GameFactory.create(data["game_type"], int(data["size"]))
-            self.game.load_dict(data)
+            loaded = GameFactory.create(data["game_type"], int(data["size"]))
+            loaded.load_dict(data)
+            self.game = loaded
             return f"局面读取成功：{file_path}"
         except (OSError, ValueError, KeyError, json.JSONDecodeError) as error:
             return f"读取失败：{error}"

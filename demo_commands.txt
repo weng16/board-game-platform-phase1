@@ -27,5 +27,11 @@ resign
 start othello 8 ai1 ai2
 auto 2
 auto
+start othello 8 ai3 ai2
+auto
 quit
 # 返回终端后：py -3 tests_phase2.py
+# 加分测试：py -3 tests_bonus.py
+# 双客户端：终端 A：py -3 -m src.network host --side black
+# 终端 B：py -3 -m src.network join --side white
+# A 输入 place 3 4；B 输入 place 3 3；B 输入 undo；任一端输入 quit。

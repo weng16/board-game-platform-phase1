@@ -45,7 +45,7 @@ class ConsoleUIDirector:
 
 
 HELP_TEXT = """可用命令：
-  start gomoku|go|othello 大小 [黑角色 白角色]   角色 human / ai1 / ai2
+  start gomoku|go|othello 大小 [黑角色 白角色]   角色 human / ai1 / ai2 / ai3
   restart                  用当前棋种和大小重新开始
   place 行 列              在指定位置落子（行列从 1 开始）
   pass                     围棋虚着

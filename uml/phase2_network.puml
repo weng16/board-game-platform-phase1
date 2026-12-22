@@ -1,0 +1,25 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+class HostServer {
+  + dispatch(color, command)
+  + serve_peer()
+}
+class JsonChannel {
+  + send(packet)
+  + receive()
+  + close()
+}
+class NetworkMatch {
+  + execute(color, command)
+  + packet(message)
+}
+class GameFactory {
+  + create(game_type, size)
+}
+abstract class BaseGame
+HostServer --> JsonChannel
+HostServer --> NetworkMatch
+NetworkMatch --> BaseGame
+NetworkMatch ..> GameFactory : creates
+@enduml

@@ -9,13 +9,14 @@ digraph G {
  strategy [label="{«abstract» AIStrategy|+ choose(game)\l}"]
  random [label="RandomAI"]
  rule [label="RuleAI"]
+ mcts [label="MCTSAI"]
  accounts [label="{AccountRepository|+ register()\l+ authenticate()\l+ settle()\l+ associate()\l}"]
  replay [label="{Replay|+ step(delta)\l+ view()\l}"]
  ui [label="ConsoleUIDirector"]
  {rank=same; platform; client}
  {rank=same; replay; session; ui}
  {rank=same; accounts; player}
- {rank=same; random; rule}
+ {rank=same; random; rule; mcts}
  platform -> session [dir=back, arrowtail=empty]
  client -> session [arrowhead=vee]
  client -> replay [arrowhead=vee]
@@ -26,4 +27,5 @@ digraph G {
  player -> strategy [style=dashed, arrowhead=vee, label="chooses"]
  strategy -> random [dir=back, arrowtail=empty]
  strategy -> rule [dir=back, arrowtail=empty]
+ strategy -> mcts [dir=back, arrowtail=empty]
 }

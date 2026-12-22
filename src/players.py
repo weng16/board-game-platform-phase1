@@ -4,6 +4,7 @@ from dataclasses import dataclass
 import random
 
 from .game_core import BaseGame, OthelloGame, GomokuGame, GoGame, opponent
+from .mcts import MCTSSearch, board_to_bits
 
 
 class AIStrategy(ABC):
@@ -107,6 +108,19 @@ class RuleAI(AIStrategy):
             game._restore(before)
 
 
+class MCTSAI(AIStrategy):
+    def __init__(self, iterations=96, seed=2026):
+        self.search = MCTSSearch(iterations, seed)
+
+    def choose(self, game):
+        if not isinstance(game,OthelloGame) or game.size != 8:
+            raise ValueError("三级 AI 支持标准 8×8 黑白棋。")
+        move = self.search.choose(*board_to_bits(game))
+        if not move:
+            return None
+        return divmod(move.bit_length()-1,8)
+
+
 @dataclass
 class Player:
     kind: str = "human"
@@ -118,7 +132,7 @@ class Player:
 
     @property
     def name(self):
-        return {"ai1": "AI 一级", "ai2": "AI 二级"}.get(self.kind, self.username or "游客")
+        return {"ai1": "AI 一级", "ai2": "AI 二级", "ai3": "AI 三级（MCTS）"}.get(self.kind, self.username or "游客")
 
     def choose(self, game, strategies):
         return strategies[self.kind].choose(game)

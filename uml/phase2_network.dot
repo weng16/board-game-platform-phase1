@@ -1,0 +1,16 @@
+digraph G {
+ graph [rankdir=TB, bgcolor=white, nodesep=.40, ranksep=.55, pad=.18, splines=polyline]
+ node [shape=record, fontname="Arial", fontsize=13, color="#202020", style=filled, fillcolor="#F5F5F5", margin=".12,.08"]
+ edge [fontname="Arial", fontsize=10, color="#202020", arrowsize=.8]
+ host [label="{HostServer|+ dispatch(color, command)\l+ serve_peer()\l}"]
+ channel [label="{JsonChannel|+ send(packet)\l+ receive()\l+ close()\l}"]
+ match [label="{NetworkMatch|+ execute(color, command)\l+ packet(message)\l}"]
+ factory [label="{GameFactory|+ create(game_type, size)\l}"]
+ base [label="«abstract» BaseGame"]
+ {rank=same; channel; match}
+ {rank=same; factory; base}
+ host -> channel [arrowhead=vee]
+ host -> match [arrowhead=vee]
+ match -> base [arrowhead=vee]
+ match -> factory [style=dashed,arrowhead=vee,label="creates"]
+}

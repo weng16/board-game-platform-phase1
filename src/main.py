@@ -20,7 +20,8 @@ def run_demo() -> None:
             "next", "next", "prev", "exit", "resign",
             "stats demo_black", "stats demo_white", "recordings demo_black",
             "logout black", "logout white", "start othello 8 human ai2",
-            "place 3 4", "resign", "start othello 8 ai1 ai2", "auto 2", "auto"
+            "place 3 4", "resign", "start othello 8 ai1 ai2", "auto 2", "auto",
+            "start othello 8 ai3 ai2", "auto"
         ]
         print("========== 棋类对战平台第二阶段演示 ==========")
         for command in commands:

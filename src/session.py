@@ -6,7 +6,7 @@ from pathlib import Path
 from uuid import uuid4
 from .accounts import AccountRepository
 from .game_core import BLACK, WHITE, GameFactory, GameMemento, GamePlatform, color_name
-from .players import Player, RandomAI, RuleAI
+from .players import Player, RandomAI, RuleAI, MCTSAI
 
 
 class Replay:
@@ -32,7 +32,7 @@ class SessionPlatform(GamePlatform):
         self.accounts = AccountRepository(account_path)
         self.identities = {BLACK: None, WHITE: None}
         self.players = {BLACK: Player(), WHITE: Player()}
-        self.strategies = {"ai1": RandomAI(), "ai2": RuleAI()}
+        self.strategies = {"ai1": RandomAI(), "ai2": RuleAI(), "ai3": MCTSAI()}
         self.frames, self.match_id = [], ""
 
     def identify(self, color, username=None, password=None):
@@ -46,8 +46,10 @@ class SessionPlatform(GamePlatform):
         self.identities[color] = username
 
     def start(self, game_type, size=8, black="human", white="human"):
-        if black not in ("human", "ai1", "ai2") or white not in ("human", "ai1", "ai2"):
-            raise ValueError("角色必须是 human、ai1 或 ai2。")
+        if black not in ("human", "ai1", "ai2", "ai3") or white not in ("human", "ai1", "ai2", "ai3"):
+            raise ValueError("角色必须是 human、ai1、ai2 或 ai3。")
+        if "ai3" in (black,white) and (game_type!="othello" or size!=8):
+            raise ValueError("三级 AI 支持标准 8×8 黑白棋。")
         message = super().start(game_type, size)
         self.players = {BLACK: Player(black, self.identities[BLACK] if black=="human" else None),
                         WHITE: Player(white, self.identities[WHITE] if white=="human" else None)}
@@ -123,8 +125,10 @@ class SessionPlatform(GamePlatform):
             game.load_dict(data)
             if data.get("version") == 2:
                 players = {c: Player(**data["players"][c]) for c in (BLACK, WHITE)}
-                if any(p.kind not in ("human","ai1","ai2") or (p.is_ai and p.username) for p in players.values()):
+                if any(p.kind not in ("human","ai1","ai2","ai3") or (p.is_ai and p.username) for p in players.values()):
                     raise ValueError("存档角色不合法。")
+                if any(p.kind=="ai3" for p in players.values()) and (game.game_type!="othello" or game.size!=8):
+                    raise ValueError("存档中的三级 AI 必须用于 8×8 黑白棋。")
                 if any(p.username and self.identities[c] != p.username for c,p in players.items()):
                     raise ValueError("请先登录存档中对应座位的账号。")
                 frames = Replay(data["frames"]).frames

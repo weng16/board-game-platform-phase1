@@ -24,6 +24,7 @@ abstract class AIStrategy {
 }
 class RandomAI
 class RuleAI
+class MCTSAI
 class AccountRepository {
  + register()
  + authenticate()
@@ -45,4 +46,5 @@ SessionPlatform --> AIStrategy
 Player ..> AIStrategy : chooses
 AIStrategy <|-- RandomAI
 AIStrategy <|-- RuleAI
+AIStrategy <|-- MCTSAI
 @enduml
